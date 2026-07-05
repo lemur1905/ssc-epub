@@ -1,27 +1,23 @@
 # SSC EPUB Builder
 
-A small two-step Python pipeline that turns the [Slate Star Codex](https://slatestarcodex.com)
-archives into a clean, well-structured EPUB for offline reading. It scrapes the
-public archives page, caches each post locally as JSON, and compiles the cache
-into an e-reader-friendly book with a table of contents and consistent styling.
+A two-step Python pipeline that turns the [Slate Star Codex](https://slatestarcodex.com)
+archives into an EPUB for offline reading. The first step scrapes the public
+archives page and caches each post locally as JSON. The second compiles the
+cache into an e-reader-friendly book with a table of contents and a small
+embedded stylesheet.
 
-The two steps are deliberately separate: scraping is slow and polite (it caches
-and skips already-fetched posts), while building is fast and repeatable, so you
-can re-style or re-filter the book without hitting the site again.
+The two steps are separate so the book can be rebuilt without re-scraping.
+Scraping is slow because it paces its requests, but every fetched post is
+cached and re-runs skip anything already on disk, so an interrupted scrape
+resumes where it left off. Building reads only the local cache, which means
+the book can be restyled or refiltered without hitting the site again.
 
-## Features
-
-- **Archive-wide scrape** — discovers every post from the SSC archives page and
-  fetches its content.
-- **Local JSON cache** — each post is saved under `data/`; re-runs skip anything
-  already cached, so an interrupted scrape resumes where it left off.
-- **Noise filtering** — Open Threads, `OT##` threads, and Classified Threads are
-  excluded by default.
-- **Two TOC layouts** — a flat list of every post, or a nested table of contents
-  grouped by year with divider pages (better navigation on Kobo and similar
-  readers).
-- **Clean typography** — serif body text, sensible spacing, styled blockquotes
-  and tables via embedded CSS.
+The scraper discovers every post from the SSC archives page and excludes
+Open Threads, `OT##` threads, and Classified Threads by default. The builder
+produces two TOC layouts: a flat list of every post, or a nested table of
+contents grouped by year with divider pages, which navigates better on Kobo
+and similar readers. Posts are rendered with serif body text and styled
+blockquotes and tables via embedded CSS.
 
 ## Requirements
 
@@ -59,14 +55,16 @@ Outputs are written to the project root as `.epub` files (git-ignored).
 
 ## Caveats
 
-- This is a personal-use tool for reading content you can already read for free
-  on the public site. The generated EPUB contains Slate Star Codex's text, which
-  remains the copyright of its author — **don't redistribute the built book.**
-  No book file is included in this repository; you build your own from source.
-- The scraper depends on the structure of the live archives/post pages. If the
-  site's HTML changes, the content selectors in `scrape.py` may need updating.
-- Please scrape responsibly: the script already paces its requests with a delay
-  and a descriptive User-Agent.
+- This is a personal-use tool for reading content that is already public on
+  the site. The generated EPUB contains Slate Star Codex's text, which remains
+  the copyright of its author, so the built book must not be redistributed.
+  No book file is included in this repository. Each user builds their own
+  copy from source.
+- The scraper depends on the structure of the live archives and post pages,
+  so the content selectors in `scrape.py` may need updating if the site's
+  HTML changes.
+- The script paces its requests with a delay between fetches and identifies
+  itself in its User-Agent string.
 
 ## Credits
 
